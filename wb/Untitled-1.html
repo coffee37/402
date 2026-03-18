@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>EXPLEM STOOL WB</title>
+    <style>
+        body {
+            background-image: url("wb/pile-of-poo_1f4a9.png");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 pre {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            display: inline-block;
+            font-family: monospace;
+        }
+
+        h2 {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            display: inline-block;
+            margin-top: 30px;
+            font-weight: normal;
+        }
+        a {
+            color: #fff;
+        }
+        
+        /* 登录注册样式 - 升级版带人机滑块 */
+        .auth-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+        
+        .auth-box {
+            background-color: #2a2a2a;
+            padding: 30px 28px;
+            border-radius: 16px;
+            width: 340px;
+            text-align: center;
+            border: 1px solid #555;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+        }
+        
+        .auth-box h3 {
+            color: #ff8a8a;
+            margin-bottom: 20px;
+            font-size: 26px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed #555;
+            padding-bottom: 12px;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 1px solid #555;
+            background-color: #3a3a3a;
+            color: white;
+            border-radius: 40px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        
+        .auth-input:focus {
+            outline: none;
+            border-color: #ff8a8a;
+            background-color: #3f3f3f;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0 8px;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        
+        .auth-btn:hover {
+            background-color: #ff5252;
+        }
+        .auth-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .auth-switch {
+            color: #bbb;
+            cursor: pointer;
+            margin-top: 18px;
+            display: inline-block;
+            font-size: 14px;
+            border-bottom: 1px dotted transparent;
+        }
+        
+        .auth-switch:hover {
+            color: #ff8a8a;
+            border-bottom-color: #ff8a8a;
+        }
+        
+        .auth-error {
+            color: #ff8a8a;
+            font-size: 13px;
+            margin: 5px 0 2px;
+            min-height: 20px;
+            text-align: left;
+            padding-left: 10px;
+        }
+        
+        .auth-success {
+            color: #8bc34a;
+            font-size: 13px;
+            margin: 5px 0 2px;
+            min-height: 20px;
+            text-align: left;
+            padding-left: 10px;
+        }
+        
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 107, 107, 0.85);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 15px;
+            z-index: 1001;
+            display: none;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ff9b9b;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 82, 82, 0.95);
+        }
+        
+        .main-content {
+            display: none;
+        }
+
+        /* ---------- 人机验证滑块样式 (纯原生, 无注释) ---------- */
+        .captcha-wrapper {
+            background-color: #3a3a3a;
+            border-radius: 40px;
+            margin: 20px 0 5px;
+            padding: 5px 5px 5px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #5a5a5a;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s, border-color 0.2s;
+            min-height: 48px;
+        }
+        .captcha-wrapper.verified {
+            background-color: #2e7d5e;
+            border-color: #2ecc71;
+            cursor: default;
+        }
+        .captcha-text {
+            font-size: 15px;
+            color: #eee;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .captcha-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .captcha-slider-container {
+            background-color: #4f4f4f;
+            border-radius: 30px;
+            height: 38px;
+            width: 140px;
+            position: relative;
+            border: 1px solid #6f6f6f;
+            overflow: hidden;
+        }
+        .captcha-slider-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: #ffb5b5;
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            border: 2px solid #ffe1e1;
+            transition: left 0.05s ease-out;
+            z-index: 10;
+        }
+        .captcha-slider-thumb.dragging {
+            cursor: grabbing;
+            background-color: #ff9393;
+        }
+        .captcha-slider-track {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6bc46d, #2ecc71);
+            border-radius: 30px;
+            pointer-events: none;
+        }
+        .captcha-tip {
+            font-size: 12px;
+            color: #aaa;
+            text-align: right;
+            margin: 5px 0 0;
+            min-height: 18px;
+        }
+        .captcha-tip.success {
+            color: #8bc34a;
+        }
+        .captcha-tip.fail {
+            color: #ff8a8a;
+        }
+        .captcha-wrapper.disabled-captcha {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content" id="mainContent">
+        <h1>
+            <pre>
+                <p>STOOL</p> <u><a href="">精选视频</a></u>    <u><a href="">高清无码</a></u>    <u><a href="">402精选</a></u>     <u><a href="">强力推荐</a></u>       
+                <u><p style="color:red"><a href=></a>无视风险继续安装</p></u>
+            </pre>
+        </h1>
+        <p>
+            <hr style="width: 100%;height: 3px;background-color: gray;border: none;">
+        </p>
+        <h2>
+            <p>
+                <strong>
+                    <u>
+                        这是一个塞入大便视屏的网站，集合了整个大寝所有的大便集合，只要是抽象的，黑暗的，迷惑的都在其中可以找到。
+                    </u>
+                </strong>
+            </p>
+            <p style="color:red">
+                <i>
+                    警告直接观看可能引起不适，请选择进入。
+                </i>
+            </p>
+        </h2>
+    </div>
+    
+    <div class="auth-container" id="authContainer">
+        <!-- 登录框 -->
+        <div class="auth-box" id="loginBox">
+            <h3>🔐 登录账号</h3>
+            <input type="text" id="loginUsername" class="auth-input" placeholder="用户名" autocomplete="off">
+            <input type="password" id="loginPassword" class="auth-input" placeholder="密码">
+            
+            <!-- 登录人机滑块 -->
+            <div id="loginCaptchaArea" class="captcha-wrapper" tabindex="0" role="button">
+                <span class="captcha-text">
+                    <span class="captcha-icon">🤖</span> 拖动滑块验证
+                </span>
+                <div class="captcha-slider-container" id="loginSliderContainer">
+                    <div class="captcha-slider-track" id="loginSliderTrack"></div>
+                    <div class="captcha-slider-thumb" id="loginSliderThumb" unselectable="on"></div>
+                </div>
+            </div>
+            <div id="loginCaptchaTip" class="captcha-tip"></div>
+
+            <div id="loginMessage" class="auth-error"></div>
+            <button class="auth-btn" onclick="handleLogin()">登录</button>
+            <span class="auth-switch" onclick="showRegister()">还没有账号？立即注册</span>
+        </div>
+        
+        <!-- 注册框 -->
+        <div class="auth-box" id="registerBox" style="display: none;">
+            <h3>📝 注册账号</h3>
+            <input type="text" id="regUsername" class="auth-input" placeholder="用户名" autocomplete="off">
+            <input type="password" id="regPassword" class="auth-input" placeholder="密码">
+            <input type="password" id="regConfirmPassword" class="auth-input" placeholder="确认密码">
+            
+            <!-- 注册人机滑块 -->
+            <div id="registerCaptchaArea" class="captcha-wrapper" tabindex="0" role="button">
+                <span class="captcha-text">
+                    <span class="captcha-icon">🤖</span> 拖动滑块验证
+                </span>
+                <div class="captcha-slider-container" id="registerSliderContainer">
+                    <div class="captcha-slider-track" id="registerSliderTrack"></div>
+                    <div class="captcha-slider-thumb" id="registerSliderThumb" unselectable="on"></div>
+                </div>
+            </div>
+            <div id="registerCaptchaTip" class="captcha-tip"></div>
+
+            <div id="registerMessage" class="auth-error"></div>
+            <button class="auth-btn" onclick="handleRegister()">注册</button>
+            <span class="auth-switch" onclick="showLogin()">已有账号？去登录</span>
+        </div>
+    </div>
+    
+    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">⇥ 退出登录</button>
+
+    <script>
+        (function() {
+            // ---------- 存储 ----------
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // ---------- 滑块状态管理 (登录 + 注册独立) ----------
+            let captchaState = {
+                login: { verified: false, dragging: false, startX: 0, thumbLeft: -4, maxLeft: 0 },
+                register: { verified: false, dragging: false, startX: 0, thumbLeft: -4, maxLeft: 0 }
+            };
+
+            // 获取滑块最大可移动距离 (滑块容器宽度 - 滑块直径)
+            function getMaxLeft(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return 130; // fallback
+                return container.clientWidth - 46;  // 滑块宽46px
+            }
+
+            // 重置滑块(未验证状态)
+            function resetCaptcha(type) {
+                const state = captchaState[type];
+                if (!state) return;
+                state.verified = false;
+                state.dragging = false;
+                state.thumbLeft = -4;
+
+                const thumb = document.getElementById(`${type}SliderThumb`);
+                const track = document.getElementById(`${type}SliderTrack`);
+                const wrapper = document.getElementById(`${type}CaptchaArea`);
+                const tipDiv = document.getElementById(`${type}CaptchaTip`);
+                if (thumb) thumb.style.left = '-4px';
+                if (track) track.style.width = '0%';
+                if (wrapper) wrapper.classList.remove('verified', 'disabled-captcha');
+                if (tipDiv) {
+                    tipDiv.innerText = '';
+                    tipDiv.className = 'captcha-tip';
+                }
+            }
+
+            // 完成验证 (滑块到位)
+            function setCaptchaVerified(type) {
+                const state = captchaState[type];
+                if (!state) return;
+                state.verified = true;
+                state.dragging = false;
+                const thumb = document.getElementById(`${type}SliderThumb`);
+                const track = document.getElementById(`${type}SliderTrack`);
+                const wrapper = document.getElementById(`${type}CaptchaArea`);
+                const tipDiv = document.getElementById(`${type}CaptchaTip`);
+                if (thumb) thumb.style.left = state.maxLeft + 'px';
+                if (track) track.style.width = '100%';
+                if (wrapper) wrapper.classList.add('verified');
+                if (tipDiv) {
+                    tipDiv.innerText = '✓ 验证通过';
+                    tipDiv.className = 'captcha-tip success';
+                }
+            }
+
+            // 初始化滑块事件 (每个滑块独立)
+            function initSliderForType(type) {
+                const thumb = document.getElementById(`${type}SliderThumb`);
+                const container = document.getElementById(`${type}SliderContainer`);
+                const wrapper = document.getElementById(`${type}CaptchaArea`);
+                const tipDiv = document.getElementById(`${type}CaptchaTip`);
+                if (!thumb || !container) return;
+
+                const state = captchaState[type];
+                state.maxLeft = getMaxLeft(`${type}SliderContainer`);
+
+                // 鼠标按下
+                const onMouseDown = (e) => {
+                    e.preventDefault();
+                    if (state.verified) return; // 已验证不可拖动
+                    state.dragging = true;
+                    state.startX = e.clientX;
+                    thumb.classList.add('dragging');
+                };
+
+                // 鼠标移动 (全局)
+                const onMouseMove = (e) => {
+                    if (!state.dragging || state.verified) return;
+                    e.preventDefault();
+
+                    let dx = e.clientX - state.startX;
+                    let newLeft = state.thumbLeft + dx;
+                    // 边界限制
+                    if (newLeft < -4) newLeft = -4;
+                    if (newLeft > state.maxLeft) newLeft = state.maxLeft;
+
+                    thumb.style.left = newLeft + 'px';
+                    // 更新轨道宽度 (百分比)
+                    let percent = (newLeft + 4) / (state.maxLeft + 4) * 100;
+                    if (percent < 0) percent = 0;
+                    if (percent > 100) percent = 100;
+                    document.getElementById(`${type}SliderTrack`).style.width = percent + '%';
+
+                    // 松手验证在 mouseup 处理, 但这里记录临时位置
+                };
+
+                // 鼠标松开
+                const onMouseUp = (e) => {
+                    if (!state.dragging || state.verified) return;
+                    e.preventDefault();
+
+                    thumb.classList.remove('dragging');
+                    const currentLeft = parseFloat(thumb.style.left) || -4;
+                    // 阈值: 如果滑动超过 90% 即认为通过 (人机友好)
+                    const threshold = state.maxLeft * 0.9; 
+                    
+                    if (currentLeft >= threshold) {
+                        // 验证成功
+                        setCaptchaVerified(type);
+                    } else {
+                        // 回弹
+                        resetCaptcha(type);
+                        if (tipDiv) {
+                            tipDiv.innerText = '请将滑块拖到最右侧';
+                            tipDiv.className = 'captcha-tip fail';
+                        }
+                    }
+                    state.dragging = false;
+                };
+
+                // 重置监听, 避免重复绑定 (简单处理: 移除旧监听, 添加新监听)
+                thumb.removeEventListener('mousedown', onMouseDown);
+                window.removeEventListener('mousemove', onMouseMove);
+                window.removeEventListener('mouseup', onMouseUp);
+
+                thumb.addEventListener('mousedown', onMouseDown);
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseup', onMouseUp);
+
+                // 额外: 如果容器宽度变化, 重新计算maxLeft (比如窗口缩放)
+                window.addEventListener('resize', () => {
+                    if (!state.verified) {
+                        resetCaptcha(type);
+                    }
+                    state.maxLeft = getMaxLeft(`${type}SliderContainer`);
+                });
+
+                // 防止拖拽时选中页面其他内容
+                thumb.addEventListener('dragstart', (e) => e.preventDefault());
+            }
+
+            // 初始化登录和注册滑块
+            function initAllCaptcha() {
+                initSliderForType('login');
+                initSliderForType('register');
+            }
+
+            // ---------- 界面切换 ----------
+            function showRegister() {
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('registerBox').style.display = 'block';
+                clearMessages();
+                // 重置两边滑块 (保证切换到注册时是干净的)
+                resetCaptcha('login');
+                resetCaptcha('register');
+            }
+            
+            function showLogin() {
+                document.getElementById('loginBox').style.display = 'block';
+                document.getElementById('registerBox').style.display = 'none';
+                clearMessages();
+                resetCaptcha('login');
+                resetCaptcha('register');
+            }
+            
+            function clearMessages() {
+                document.getElementById('loginMessage').innerHTML = '';
+                document.getElementById('registerMessage').innerHTML = '';
+                document.getElementById('loginCaptchaTip').innerText = '';
+                document.getElementById('registerCaptchaTip').innerText = '';
+            }
+
+            // ---------- 登录处理 ----------
+            function handleLogin() {
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const messageBox = document.getElementById('loginMessage');
+                const captchaTip = document.getElementById('loginCaptchaTip');
+                
+                // 清空旧消息
+                messageBox.innerHTML = '';
+                
+                if (!username || !password) {
+                    messageBox.innerHTML = '请输入用户名和密码';
+                    return;
+                }
+                
+                // 人机验证检查
+                if (!captchaState.login.verified) {
+                    captchaTip.innerText = '请先完成滑块验证';
+                    captchaTip.className = 'captcha-tip fail';
+                    return;
+                }
+
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    messageBox.className = 'auth-success';
+                    messageBox.innerHTML = '登录成功！正在跳转...';
+                    
+                    setTimeout(() => {
+                        checkLoginStatus();
+                    }, 800);
+                } else {
+                    messageBox.className = 'auth-error';
+                    messageBox.innerHTML = '用户名或密码错误';
+                    // 验证失败不清除滑块, 但可以提示用户重试 (滑块保留已验证)
+                }
+            }
+            
+            function handleRegister() {
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                const messageBox = document.getElementById('registerMessage');
+                const captchaTip = document.getElementById('registerCaptchaTip');
+                
+                messageBox.innerHTML = '';
+                
+                if (!username || !password || !confirmPassword) {
+                    messageBox.innerHTML = '请填写所有字段';
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    messageBox.innerHTML = '两次输入的密码不一致';
+                    return;
+                }
+                
+                if (password.length < 3) {
+                    messageBox.innerHTML = '密码长度至少为3位';
+                    return;
+                }
+
+                // 人机验证检查
+                if (!captchaState.register.verified) {
+                    captchaTip.innerText = '请先完成滑块验证';
+                    captchaTip.className = 'captcha-tip fail';
+                    return;
+                }
+                
+                if (users.some(u => u.username === username)) {
+                    messageBox.innerHTML = '用户名已存在';
+                    return;
+                }
+                
+                const newUser = {
+                    username: username,
+                    password: password,
+                    createdAt: new Date().toISOString()
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                messageBox.className = 'auth-success';
+                messageBox.innerHTML = '注册成功！请登录';
+                
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirmPassword').value = '';
+                
+                // 注册成功后重置注册滑块, 三秒后切换到登录页
+                resetCaptcha('register');
+                setTimeout(() => {
+                    showLogin();
+                }, 2000);
+            }
+            
+            function handleLogout() {
+                localStorage.removeItem('currentUser');
+                // 重置所有滑块状态
+                resetCaptcha('login');
+                resetCaptcha('register');
+                checkLoginStatus();
+                showLogin();
+                clearMessages();
+            }
+            
+            function checkLoginStatus() {
+                const isLoggedIn = localStorage.getItem('currentUser') !== null;
+                const mainContent = document.getElementById('mainContent');
+                const authContainer = document.getElementById('authContainer');
+                const logoutBtn = document.getElementById('logoutBtn');
+                
+                if (isLoggedIn) {
+                    mainContent.style.display = 'block';
+                    authContainer.style.display = 'none';
+                    logoutBtn.style.display = 'block';
+                } else {
+                    mainContent.style.display = 'none';
+                    authContainer.style.display = 'flex';
+                    logoutBtn.style.display = 'none';
+                }
+            }
+
+            // 启动时检查登录状态 + 初始化滑块
+            window.onload = function() {
+                checkLoginStatus();
+                initAllCaptcha();
+                
+                // 回车事件 (登录/注册)
+                document.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        if (document.getElementById('loginBox').style.display !== 'none') {
+                            handleLogin();
+                        } else if (document.getElementById('registerBox').style.display !== 'none') {
+                            handleRegister();
+                        }
+                    }
+                });
+
+                // 额外清理: 切换输入框时不清除滑块, 但滑块可手动重置(无需操作)
+            };
+
+            // 暴露全局函数 (供onclick使用)
+            window.showRegister = showRegister;
+            window.showLogin = showLogin;
+            window.handleLogin = handleLogin;
+            window.handleRegister = handleRegister;
+            window.handleLogout = handleLogout;
+        })();
+    </script>
+</body>
+</html>
